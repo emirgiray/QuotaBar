@@ -4,7 +4,7 @@ A tiny Windows tray app that shows how much of your AI coding quota is left, and
 
 | App | What you see | Where the data comes from |
 | --- | --- | --- |
-| **Claude** (Pro / Max) | 5-hour window, weekly window, weekly per-model (Opus/Sonnet) when your plan has them | Anthropic usage endpoint, using the sign-in Claude Code already stored on your PC |
+| **Claude** (Pro / Max) | 5-hour window, weekly window, weekly per-model (Opus/Sonnet) when your plan has them | Anthropic usage endpoint, using the sign-in the Claude desktop app or Claude Code already stored on your PC |
 | **Codex** (ChatGPT plans) | 5-hour and/or weekly window, whichever your plan has | ChatGPT usage endpoint, using the sign-in Codex already stored on your PC (falls back to Codex's own session logs when offline) |
 | **Antigravity** | Remaining quota and reset time per model family | Antigravity's own local server on `127.0.0.1` (needs Antigravity to be running) |
 
@@ -19,7 +19,7 @@ The tray icon itself has one small bar per app showing the tightest remaining qu
 
 ## Privacy and security
 
-- **No API keys, accounts or servers of its own.** QuotaBar reads the sign-ins that Claude Code and Codex already keep in your user profile, and uses them only to call those vendors' own usage endpoints (`api.anthropic.com`, `chatgpt.com`). Antigravity is queried on `127.0.0.1` only.
+- **No API keys, accounts or servers of its own.** QuotaBar reads the sign-ins the Claude desktop app, Claude Code and Codex already keep on your PC (the Claude desktop token is decrypted locally with Windows DPAPI, which only unlocks for your own account), and uses them only to call those vendors' own usage endpoints (`api.anthropic.com`, `chatgpt.com`). Antigravity is queried on `127.0.0.1` only.
 - Tokens are read fresh each time, kept only in memory, and are **never written, logged, refreshed or sent anywhere else**.
 - No telemetry and no analytics. The only things it stores are your preferences, in `HKCU\Software\QuotaBar` (and the optional `Run` entry for autostart).
 - `QuotaBar.exe --dump` prints exactly what the app sees, without tokens, so you can check it or attach it to a bug report.
@@ -30,7 +30,7 @@ Download `QuotaBar.exe` from the [Releases](../../releases) page (or the latest 
 
 ### Requirements per app
 
-- **Claude:** sign in once with the Claude Code CLI (`claude`), which creates `%USERPROFILE%\.claude\.credentials.json`. `CLAUDE_CONFIG_DIR` is respected. If your token expires, open Claude Code once and it will refresh it.
+- **Claude:** just have the Claude desktop app signed in — QuotaBar reads its locally-stored sign-in (encrypted under your Windows account, via DPAPI, same as a browser's saved passwords). Alternatively, sign in with the Claude Code CLI (`claude`), which creates `%USERPROFILE%\.claude\.credentials.json` (`CLAUDE_CONFIG_DIR` is respected); QuotaBar tries that first and falls back to the desktop app. If the token has expired, open the Claude app or Claude Code once to refresh it.
 - **Codex:** sign in to Codex with your ChatGPT account (`%USERPROFILE%\.codex\auth.json`). `CODEX_HOME` is respected.
 - **Antigravity:** just have Antigravity open.
 

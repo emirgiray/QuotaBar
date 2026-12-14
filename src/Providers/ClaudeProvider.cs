@@ -6,9 +6,10 @@ namespace QuotaBar.Providers;
 
 /// <summary>
 /// Claude (Pro / Max) subscription limits.
-/// Reads the OAuth token that Claude Code keeps in ~/.claude/.credentials.json (or $CLAUDE_CONFIG_DIR)
-/// and asks Anthropic's usage endpoint for the 5-hour and weekly windows. The token is only ever sent
-/// to api.anthropic.com and is never stored, logged or refreshed by QuotaBar.
+/// Finds an OAuth token two ways — first the one Claude Code keeps in ~/.claude/.credentials.json
+/// (or $CLAUDE_CONFIG_DIR), then the one the Claude desktop app stores locally (see <see cref="ClaudeDesktop"/>) —
+/// and asks Anthropic's usage endpoint for the 5-hour and weekly windows. Tokens are only ever sent
+/// to api.anthropic.com and are never stored, logged or refreshed by QuotaBar.
 /// </summary>
 public sealed class ClaudeProvider : IProvider
 {
@@ -33,43 +34,61 @@ public sealed class ClaudeProvider : IProvider
         yield return Path.Combine(Util.Home, ".claude", ".credentials.json");
     }
 
+    readonly record struct Candidate(string Token, long ExpiresAtMs, string? Plan);
+
     public async Task<ProviderResult> FetchAsync(CancellationToken ct)
     {
-        string? token = null, plan = null;
-        long expiresAt = 0;
+        var candidates = new List<Candidate>();
+
+        // 1. Claude Code CLI credentials.
         foreach (var path in CredentialPaths())
         {
             if (!File.Exists(path)) continue;
-            using var doc = JsonDocument.Parse(await File.ReadAllBytesAsync(path, ct));
-            if (doc.RootElement.Prop("claudeAiOauth") is not { } oauth) continue;
-            token = oauth.Str("accessToken");
-            expiresAt = (long)(oauth.Num("expiresAt") ?? 0);
-            plan = PlanName(oauth.Str("rateLimitTier"), oauth.Str("subscriptionType"));
-            if (token != null) break;
+            try
+            {
+                using var doc = JsonDocument.Parse(await File.ReadAllBytesAsync(path, ct));
+                if (doc.RootElement.Prop("claudeAiOauth") is { } oauth && oauth.Str("accessToken") is { } tok)
+                    candidates.Add(new Candidate(tok, (long)(oauth.Num("expiresAt") ?? 0),
+                        PlanName(oauth.Str("rateLimitTier"), oauth.Str("subscriptionType"))));
+            }
+            catch (JsonException) { }
         }
-        if (token == null)
-            return ProviderResult.Fail(Name, "Not signed in — log in to Claude Code once");
 
+        // 2. Claude desktop app's locally-stored sign-in.
+        if (ClaudeDesktop.TryReadActiveAccount() is { } acct)
+            candidates.Add(new Candidate(acct.Token, acct.ExpiresAtMs, PlanName(acct.Tier, acct.Subscription)));
+
+        if (candidates.Count == 0)
+            return ProviderResult.Fail(Name, "Not signed in — open the Claude app, or log in to Claude Code");
+
+        var anyExpired = false;
+        foreach (var c in candidates)
+        {
+            var (status, result) = await QueryAsync(c.Token, ct);
+            if (result != null) { result.Plan ??= c.Plan; return result; }
+            if (status is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden)
+            {
+                if (c.ExpiresAtMs > 0 && DateTimeOffset.FromUnixTimeMilliseconds(c.ExpiresAtMs) < DateTimeOffset.UtcNow) anyExpired = true;
+                continue; // a different sign-in might still work
+            }
+            return ProviderResult.Fail(Name, $"Usage API returned HTTP {(int)status}");
+        }
+        return ProviderResult.Fail(Name, anyExpired
+            ? "Sign-in expired — open the Claude app or Claude Code to refresh it"
+            : "Claude rejected the sign-in — open the Claude app, or log in again");
+    }
+
+    static async Task<(HttpStatusCode Status, ProviderResult? Result)> QueryAsync(string token, CancellationToken ct)
+    {
         using var req = new HttpRequestMessage(HttpMethod.Get, UsageUrl);
         req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
         req.Headers.TryAddWithoutValidation("anthropic-beta", "oauth-2025-04-20");
         req.Headers.TryAddWithoutValidation("User-Agent", Util.UserAgent);
         req.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
         using var res = await Util.Web.SendAsync(req, ct);
-        if (res.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden)
-        {
-            var expired = expiresAt > 0 && DateTimeOffset.FromUnixTimeMilliseconds(expiresAt) < DateTimeOffset.UtcNow;
-            return ProviderResult.Fail(Name, expired
-                ? "Sign-in expired — open Claude Code once to refresh it"
-                : "Claude rejected the token — log in to Claude Code again");
-        }
-        if (!res.IsSuccessStatusCode)
-            return ProviderResult.Fail(Name, $"Usage API returned HTTP {(int)res.StatusCode}");
-
+        if (!res.IsSuccessStatusCode) return (res.StatusCode, null);
         using var body = JsonDocument.Parse(await res.Content.ReadAsByteArrayAsync(ct));
-        var result = Parse(body.RootElement);
-        result.Plan ??= plan;
-        return result;
+        return (res.StatusCode, Parse(body.RootElement));
     }
 
     public static ProviderResult Parse(JsonElement root)

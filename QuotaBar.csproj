@@ -10,6 +10,7 @@
     <AssemblyName>QuotaBar</AssemblyName>
     <Version>0.1.0</Version>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>assets\QuotaBar.ico</ApplicationIcon>
 
     <!-- Keep it small and light: no WinForms/WPF, AOT-compatible, invariant culture. -->
     <PublishAot>true</PublishAot>
