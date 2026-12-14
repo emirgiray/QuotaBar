@@ -22,8 +22,12 @@ jobs:
       - name: Parser tests
         run: dotnet run --file tests/ParserTests.cs
 
-      - name: Publish (NativeAOT, single exe, no runtime needed)
-        run: dotnet publish QuotaBar.csproj -c Release -r win-x64 -o publish
+      - name: Publish (self-contained single exe, no runtime needed)
+        run: >
+          dotnet publish QuotaBar.csproj -c Release -r win-x64 -o publish
+          -p:PublishAot=false -p:SelfContained=true -p:PublishSingleFile=true
+          -p:PublishTrimmed=true -p:EnableCompressionInSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
 
       - name: Show size
         shell: pwsh
