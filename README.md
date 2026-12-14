@@ -8,8 +8,15 @@ A tiny Windows tray app that shows how much of your AI coding quota is left, and
 | **Codex** (ChatGPT plans) | 5-hour and/or weekly window, whichever your plan has | ChatGPT usage endpoint, using the sign-in Codex already stored on your PC (falls back to Codex's own session logs when offline) |
 | **Antigravity** | Remaining quota and reset time per model family | Antigravity's own local server on `127.0.0.1` (needs Antigravity to be running) |
 
-Left-click the tray icon to open the panel. Right-click for options: refresh, refresh interval, show/hide each app, start with Windows, exit.
-The tray icon itself has one small bar per app showing the tightest remaining quota (green / amber / red).
+**Left-click** the tray icon to open the panel; **right-click** (or the ⚙ button) opens Settings. The panel has minimize and close buttons in its title bar, and the mouse wheel scrolls it. The tray icon itself shows one small bar per app for the tightest remaining quota (green / amber / red).
+
+In **Settings** you can:
+- toggle **Hide full / unused quotas** to collapse any window that is still at 100%,
+- **show/hide each app**, and tick exactly **which models/windows** to display per app,
+- pick the **refresh interval** (1 / 2 / 5 / 10 min) and **Start with Windows**,
+- **Quit** the app.
+
+> New tray icons are hidden by Windows under the **`^` "show hidden icons"** arrow — drag QuotaBar onto the taskbar to keep it visible.
 
 ## Lightweight by design
 

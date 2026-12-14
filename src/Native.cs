@@ -61,6 +61,7 @@ internal static unsafe partial class Native
     // ---- messages / constants ----
     public const uint WM_DESTROY = 0x0002, WM_ACTIVATE = 0x0006, WM_PAINT = 0x000F, WM_CLOSE = 0x0010, WM_ERASEBKGND = 0x0014,
         WM_KEYDOWN = 0x0100, WM_TIMER = 0x0113, WM_MOUSEMOVE = 0x0200, WM_LBUTTONUP = 0x0202, WM_RBUTTONUP = 0x0205,
+        WM_MOUSEWHEEL = 0x020A,
         WM_DPICHANGED = 0x02E0, WM_NULL = 0, WM_APP = 0x8000, WM_SETCURSOR = 0x0020;
     public const uint WS_POPUP = 0x80000000, WS_EX_TOOLWINDOW = 0x80, WS_EX_TOPMOST = 0x8;
     public const uint CS_DROPSHADOW = 0x20000;
@@ -68,7 +69,7 @@ internal static unsafe partial class Native
     public const uint NIF_MESSAGE = 1, NIF_ICON = 2, NIF_TIP = 4, NIF_SHOWTIP = 0x80;
     public const uint MF_STRING = 0, MF_GRAYED = 1, MF_CHECKED = 8, MF_SEPARATOR = 0x800;
     public const uint TPM_RIGHTBUTTON = 2, TPM_RETURNCMD = 0x100;
-    public const uint DT_LEFT = 0, DT_RIGHT = 2, DT_VCENTER = 4, DT_SINGLELINE = 0x20, DT_NOPREFIX = 0x800, DT_END_ELLIPSIS = 0x8000;
+    public const uint DT_LEFT = 0, DT_CENTER = 1, DT_RIGHT = 2, DT_VCENTER = 4, DT_SINGLELINE = 0x20, DT_NOPREFIX = 0x800, DT_END_ELLIPSIS = 0x8000;
     public const int SW_HIDE = 0, SW_SHOWNOACTIVATE = 4, SW_SHOW = 5;
     public const uint SWP_NOZORDER = 4, SWP_NOACTIVATE = 0x10;
 
@@ -93,6 +94,7 @@ internal static unsafe partial class Native
     [LibraryImport("user32.dll")] public static partial int EndPaint(nint hwnd, in PAINTSTRUCT ps);
     [LibraryImport("user32.dll")] public static partial int InvalidateRect(nint hwnd, nint rect, int erase);
     [LibraryImport("user32.dll")] public static partial int GetClientRect(nint hwnd, out RECT r);
+    [LibraryImport("user32.dll")] public static partial int GetWindowRect(nint hwnd, out RECT r);
     [LibraryImport("user32.dll")] public static partial nuint SetTimer(nint hwnd, nuint id, uint ms, nint fn);
     [LibraryImport("user32.dll")] public static partial int KillTimer(nint hwnd, nuint id);
     [LibraryImport("user32.dll")] public static partial nint CreatePopupMenu();
@@ -136,6 +138,9 @@ internal static unsafe partial class Native
     [LibraryImport("gdi32.dll")] public static partial int DeleteDC(nint hdc);
     [LibraryImport("gdi32.dll")] public static partial nint CreateDIBSection(nint hdc, in BITMAPINFOHEADER bmi, uint usage, out nint bits, nint section, uint offset);
     [LibraryImport("gdi32.dll")] public static partial nint CreateBitmap(int w, int h, uint planes, uint bpp, nint bits);
+    [LibraryImport("gdi32.dll")] public static partial int IntersectClipRect(nint hdc, int l, int t, int r, int b);
+    [LibraryImport("gdi32.dll")] public static partial int SaveDC(nint hdc);
+    [LibraryImport("gdi32.dll")] public static partial int RestoreDC(nint hdc, int saved);
 
     public static uint Rgb(int r, int g, int b) => (uint)(r | (g << 8) | (b << 16));
 
