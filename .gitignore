@@ -1,0 +1,18 @@
+bin/
+obj/
+publish/
+artifacts/
+*.user
+*.suo
+.vs/
+.vscode/
+.idea/
+*.png
+!docs/*.png
+
+# Never commit credentials or local app data, even by accident
+.credentials.json
+auth.json
+*.env
+.env*
+hub_*.json

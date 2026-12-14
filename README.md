@@ -1,0 +1,58 @@
+# QuotaBar
+
+A tiny Windows tray app that shows how much of your AI coding quota is left, and when it resets, for:
+
+| App | What you see | Where the data comes from |
+| --- | --- | --- |
+| **Claude** (Pro / Max) | 5-hour window, weekly window, weekly per-model (Opus/Sonnet) when your plan has them | Anthropic usage endpoint, using the sign-in Claude Code already stored on your PC |
+| **Codex** (ChatGPT plans) | 5-hour and/or weekly window, whichever your plan has | ChatGPT usage endpoint, using the sign-in Codex already stored on your PC (falls back to Codex's own session logs when offline) |
+| **Antigravity** | Remaining quota and reset time per model family | Antigravity's own local server on `127.0.0.1` (needs Antigravity to be running) |
+
+Left-click the tray icon to open the panel. Right-click for options: refresh, refresh interval, show/hide each app, start with Windows, exit.
+The tray icon itself has one small bar per app showing the tightest remaining quota (green / amber / red).
+
+## Lightweight by design
+
+- Pure Win32 + GDI in C#, with no WinForms, WPF, Electron or WebView.
+- Release builds use NativeAOT: one self-contained `.exe`, no .NET runtime needed, starts instantly, uses ~10 MB of RAM.
+- Polls every 2 minutes by default (configurable) and does nothing in between.
+
+## Privacy and security
+
+- **No API keys, accounts or servers of its own.** QuotaBar reads the sign-ins that Claude Code and Codex already keep in your user profile, and uses them only to call those vendors' own usage endpoints (`api.anthropic.com`, `chatgpt.com`). Antigravity is queried on `127.0.0.1` only.
+- Tokens are read fresh each time, kept only in memory, and are **never written, logged, refreshed or sent anywhere else**.
+- No telemetry and no analytics. The only things it stores are your preferences, in `HKCU\Software\QuotaBar` (and the optional `Run` entry for autostart).
+- `QuotaBar.exe --dump` prints exactly what the app sees, without tokens, so you can check it or attach it to a bug report.
+
+## Install
+
+Download `QuotaBar.exe` from the [Releases](../../releases) page (or the latest build artifact) and run it. To start it at sign-in, use *Start with Windows* in the right-click menu.
+
+### Requirements per app
+
+- **Claude:** sign in once with the Claude Code CLI (`claude`), which creates `%USERPROFILE%\.claude\.credentials.json`. `CLAUDE_CONFIG_DIR` is respected. If your token expires, open Claude Code once and it will refresh it.
+- **Codex:** sign in to Codex with your ChatGPT account (`%USERPROFILE%\.codex\auth.json`). `CODEX_HOME` is respected.
+- **Antigravity:** just have Antigravity open.
+
+## Build from source
+
+```powershell
+# run (needs the .NET 10 SDK)
+dotnet run -c Release
+
+# parser tests
+dotnet run --file tests/ParserTests.cs
+
+# self-contained native exe (needs the "Desktop development with C++" workload for the linker)
+dotnet publish -c Release -r win-x64 -o publish
+```
+
+## Notes
+
+- The usage endpoints used here are the ones the official apps use themselves. They aren't documented public APIs and may change; if a provider breaks, please open an issue with the output of `QuotaBar.exe --dump`.
+- The vendors report quotas as percentages, not absolute message or token counts, so QuotaBar shows *% left* and *% used*.
+- QuotaBar is an independent project, not affiliated with Anthropic, OpenAI or Google.
+
+## License
+
+MIT
