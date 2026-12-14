@@ -1,6 +1,5 @@
 # QuotaBar
 
-[![Build](https://github.com/emirgiray/QuotaBar/actions/workflows/build.yml/badge.svg)](https://github.com/emirgiray/QuotaBar/actions/workflows/build.yml)
 [![Latest release](https://img.shields.io/github/v/release/emirgiray/QuotaBar?label=download&logo=github)](https://github.com/emirgiray/QuotaBar/releases/latest)
 
 ### ⬇ [Download QuotaBar.exe (latest release)](https://github.com/emirgiray/QuotaBar/releases/latest/download/QuotaBar.exe)
