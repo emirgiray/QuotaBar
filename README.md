@@ -1,5 +1,14 @@
 # QuotaBar
 
+[![Build](https://github.com/emirgiray/QuotaBar/actions/workflows/build.yml/badge.svg)](https://github.com/emirgiray/QuotaBar/actions/workflows/build.yml)
+[![Latest release](https://img.shields.io/github/v/release/emirgiray/QuotaBar?label=download&logo=github)](https://github.com/emirgiray/QuotaBar/releases/latest)
+
+### ⬇ [Download QuotaBar.exe (latest release)](https://github.com/emirgiray/QuotaBar/releases/latest/download/QuotaBar.exe)
+
+No installer and no .NET runtime needed — just download and run.
+
+---
+
 A tiny Windows tray app that shows how much of your AI coding quota is left, and when it resets, for:
 
 | App | What you see | Where the data comes from |
@@ -33,7 +42,7 @@ In **Settings** you can:
 
 ## Install
 
-Download `QuotaBar.exe` from the [Releases](../../releases) page (or the latest build artifact) and run it. To start it at sign-in, use *Start with Windows* in the right-click menu.
+Download **[QuotaBar.exe](https://github.com/emirgiray/QuotaBar/releases/latest/download/QuotaBar.exe)** from the latest release and run it — it's a single self-contained file, no installer or .NET runtime required. To start it at sign-in, tick *Start with Windows* in Settings (⚙).
 
 ### Requirements per app
 
